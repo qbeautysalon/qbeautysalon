@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q Beauty Saloon – Online Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              50: '#fdf2f4',
+              100: '#fae1e6',
+              200: '#f5c2cd',
+              600: '#800020',
+              700: '#6b001b',
+              800: '#520015',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-white text-gray-800 min-h-screen">
+
+  <!-- HEADER (Kekal sama seperti sebelum ini) -->
+  <header class="bg-white border-b border-burgundy-100 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-burgundy-600">Q Beauty Saloon</h1>
+        <p class="text-xs text-gray-500">Taman Bendahara, Pengkalan Chepa &bull; 9:30 AM – 6:30 PM (Closed Friday)</p>
+      </div>
+      <a href="admin.html" target="_top" class="border border-burgundy-600 text-burgundy-600 hover:bg-burgundy-600 hover:text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">
+        Admin Login
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- SENARAI SERVIS (Selari dengan SQL Table: services) -->
+      <div class="bg-white border border-burgundy-100 rounded-2xl shadow-sm p-5">
+        <h2 class="text-lg font-bold text-burgundy-600 mb-3 border-b border-burgundy-100 pb-2">Our Services & Prices</h2>
+        <div id="serviceListContainer" class="space-y-4 text-sm"></div>
+      </div>
+
+      <!-- BORANG TEMPAHAN (Selari dengan SQL: users, appointments, deposits) -->
+      <div class="bg-white border border-burgundy-100 rounded-2xl shadow-sm p-5">
+        <h2 class="text-lg font-bold text-burgundy-600 mb-1">Book an Appointment</h2>
+        <p class="text-xs text-gray-500 mb-4">RM20 booking deposit is required to lock your slot via QR Pay or Bank Transfer.</p>
+
+        <form id="bookingForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-1">Full Name</label>
+              <input type="text" id="custName" required placeholder="e.g. Aina Sofea" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burgundy-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Phone Number</label>
+              <input type="tel" id="custPhone" required placeholder="e.g. 019-1234567" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burgundy-600 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Email (Optional)</label>
+            <input type="email" id="custEmail" placeholder="e.g. aina@email.com" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burgundy-600 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Select Service</label>
+            <select id="serviceSelect" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burgundy-600 outline-none">
+              <option value="">-- Choose Treatment --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-1">Appointment Date</label>
+              <input type="date" id="bookDate" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burgundy-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Time Slot</label>
+              <select id="bookTime" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burgundy-600 outline-none">
+                <option value="">-- Select Time --</option>
+                <option>10:00 AM</option>
+                <option>11:30 AM</option>
+                <option>02:00 PM</option>
+                <option>03:30 PM</option>
+                <option>05:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Notes / Special Request</label>
+            <textarea id="custNotes" rows="2" placeholder="e.g. Kulit sensitif / rambut panjang" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burgundy-600 outline-none"></textarea>
+          </div>
+
+          <div class="bg-burgundy-50 border border-burgundy-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-burgundy-800">Deposit Payment (RM20.00)</span>
+              <select id="payMethod" class="border border-burgundy-200 rounded px-2 py-1 text-xs bg-white">
+                <option>QR Pay</option>
+                <option>Bank Transfer</option>
+              </select>
+            </div>
+            <p class="text-xs text-gray-600">Upload payment receipt image (JPG/PNG):</p>
+            <input type="file" id="receiptFile" accept="image/*" required class="w-full text-xs text-gray-600" />
+            <img id="receiptPreview" class="hidden mt-2 max-h-32 rounded-lg border" alt="Receipt Preview" />
+          </div>
+
+          <div id="bookingAlert" class="hidden text-sm p-3 rounded-lg"></div>
+
+          <button type="submit" id="submitBtn" class="w-full bg-burgundy-600 hover:bg-burgundy-700 text-white font-semibold py-2.5 rounded-xl transition">
+            Submit Booking & Notify WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ====== TETAPAN PENTING (TUKAR DI SINI) ======
+    const ADMIN_WHATSAPP = '60194817362'; // Format: 60XXXXXXXXX (tanpa + atau -)
+    const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyWB1ODqsIkf68y4C4iKFKJrXuBRkMif2PsESN-8W7IPoLjF900tQZRp7I_SilirllKtg/exec'; // Tampal URL Web App Google Sheets di sini (kosongkan jika belum setup)
+    // ==============================================
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('bookDate').value = today;
+
+    // Data Servis Lengkap (Ikut SQL INSERT INTO services)
+    const services = [
+      { id: 1, category: 'Spa & Body', name: 'Traditional Muscle Massage', price: 'RM80 – RM100', duration: 60 },
+      { id: 2, category: 'Spa & Body', name: 'Therapeutic Nerve Massage', price: 'RM150', duration: 60 },
+      { id: 3, category: 'Spa & Body', name: 'Infrared Sauna Therapy', price: 'RM38', duration: 60 },
+      { id: 4, category: 'Facial', name: 'Radiance Facial Treatment', price: 'RM68', duration: 60 },
+      { id: 5, category: 'Facial', name: 'Whitening Facial Treatment', price: 'RM120', duration: 60 },
+      { id: 6, category: 'Facial', name: 'Sinus Relief Facial Treatment', price: 'RM120', duration: 60 },
+      { id: 7, category: 'Facial', name: 'Detoxifying Facial Treatment', price: 'RM280', duration: 90 },
+      { id: 8, category: 'Hair Care', name: 'Haircut', price: 'RM13 – RM25', duration: 30 },
+      { id: 9, category: 'Hair Care', name: 'Hair Wash', price: 'RM25 – RM60', duration: 30 },
+      { id: 10, category: 'Hair Care', name: 'Haircut and Wash', price: 'RM35 – RM80', duration: 45 },
+      { id: 11, category: 'Hair Care', name: 'Hair Coloring (with Bleach)', price: 'RM150 – RM500', duration: 120 },
+      { id: 12, category: 'Hair Care', name: 'Hair Coloring (without Bleach)', price: 'RM50 – RM250', duration: 90 },
+      { id: 13, category: 'Hair Care', name: 'Hair Rebonding', price: 'RM100 – RM350+', duration: 120 },
+      { id: 14, category: 'Hair Care', name: 'Keratin Treatment', price: 'RM120 – RM400+', duration: 120 }
+    ];
+
+    // Papar senarai servis & dropdown
+    function renderServices() {
+      const container = document.getElementById('serviceListContainer');
+      const select = document.getElementById('serviceSelect');
+      const categories = ['Spa & Body', 'Facial', 'Hair Care'];
+
+      categories.forEach(cat => {
+        const items = services.filter(s => s.category === cat);
+        const listHtml = items.map(s => `
+          <li class="py-2 flex justify-between items-center gap-2">
+            <div>
+              <span class="font-medium">${s.name}</span>
+              <span class="block text-[11px] text-gray-400">${s.duration} mins</span>
+            </div>
+            <span class="font-semibold text-burgundy-700 whitespace-nowrap">${s.price}</span>
+          </li>
+        `).join('');
+
+        container.innerHTML += `
+          <div>
+            <h3 class="font-semibold text-burgundy-800 bg-burgundy-50 px-3 py-1.5 rounded-lg mb-2">${cat}</h3>
+            <ul class="divide-y divide-gray-100">${listHtml}</ul>
+          </div>
+        `;
+      });
+
+      services.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = `${s.name} (${s.price})`;
+        opt.textContent = `${s.name} (${s.price}) – ${s.duration}m`;
+        select.appendChild(opt);
+      });
+    }
+    renderServices();
+
+    function getAppointments() {
+      const saved = localStorage.getItem('qbeauty_appointments');
+      if (saved) return JSON.parse(saved);
+      return [];
+    }
+
+    document.getElementById('receiptFile').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      const preview = document.getElementById('receiptPreview');
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('custName').value;
+      const phone = document.getElementById('custPhone').value;
+      const email = document.getElementById('custEmail').value || '-';
+      const service = document.getElementById('serviceSelect').value;
+      const date = document.getElementById('bookDate').value;
+      const time = document.getElementById('bookTime').value;
+      const notes = document.getElementById('custNotes').value || '-';
+      const method = document.getElementById('payMethod').value;
+      const receiptName = document.getElementById('receiptFile').files[0]?.name || 'receipt.jpg';
+      const alertBox = document.getElementById('bookingAlert');
+      const appointments = getAppointments();
+
+      // Elak Double Booking (Selari dengan UNIQUE KEY SQL)
+      const clash = appointments.some(a => a.date === date && a.time === time && a.status !== 'Cancelled');
+      if (clash) {
+        alertBox.className = 'text-sm p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+        alertBox.textContent = `Slot unavailable! ${date} at ${time} is already booked. Please choose another time slot.`;
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      const bookingData = {
+        id: Date.now(),
+        date, time, name, phone, email, service, notes, method,
+        receipt: receiptName,
+        depositAmount: 20,
+        status: 'Pending',
+        verificationStatus: 'Pending'
+      };
+
+      // 1. Simpan ke localStorage (untuk dipaparkan di admin.html)
+      appointments.push(bookingData);
+      localStorage.setItem('qbeauty_appointments', JSON.stringify(appointments));
+
+      // 2. Simpan ke Google Sheets (jika URL telah dimasukkan)
+      if (GOOGLE_SHEET_URL) {
+        try {
+          await fetch(GOOGLE_SHEET_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(bookingData)
+          });
+        } catch (err) {
+          console.warn('Google Sheet sync skipped:', err);
+        }
+      }
+
+      // 3. Notifikasi WhatsApp
+      const msg =
+`Halo Q Beauty Saloon! Saya ingin membuat tempahan:
+
+*Nama:* ${name}
+*Telefon:* ${phone}
+*Email:* ${email}
+*Servis:* ${service}
+*Tarikh:* ${date}
+*Masa:* ${time}
+*Deposit (RM20):* ${method}
+*Nota:* ${notes}
+
+Saya akan lampirkan gambar resit pembayaran di bawah. Terima kasih!`;
+
+      const waUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+
+      alertBox.className = 'text-sm p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+      alertBox.textContent = `Booking submitted for ${date} at ${time}! Membuka WhatsApp untuk pengesahan...`;
+      alertBox.classList.remove('hidden');
+
+      this.reset();
+      document.getElementById('bookDate').value = today;
+      document.getElementById('receiptPreview').classList.add('hidden');
+      window.open(waUrl, '_blank');
+    });
+  </script>
+</body>
+</html>
